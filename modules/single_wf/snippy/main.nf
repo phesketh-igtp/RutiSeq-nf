@@ -87,7 +87,7 @@ process SNIPPY_SINGLE {
                 --reference ${params.snippy_reference} \\
                 --prefix ${sampleID} \\
                 --cpus ${task.cpus} \\
-                ${additional_args} --skip-check
+                ${additional_args} #--skip-check
 
     fi
     """
