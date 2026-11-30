@@ -84,7 +84,7 @@ process SNIPPY_SINGLE {
                 --force \\
                 --R1 ${fastq_1} \\
                 --R2 ${fastq_2} \\
-                --reference ${params.snippy_reference_gbk} \\
+                --reference ${params.snippy_reference} \\
                 --prefix ${sampleID} \\
                 --cpus ${task.cpus} \\
                 ${additional_args}
