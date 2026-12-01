@@ -74,16 +74,19 @@ echo "Log [3/6]: Performing gubbins analysis..."
 ###############################################################
 run_gubbins.py \
     --extensive-search \
-    --prefix gubbins/RutiSeq.gubbins \
+    --prefix RutiSeq.gubbins \
     --threads 8 \
     --verbose \
     RutiSeq.QC.mask.filt.snps.consensus.fa
 
-gff2bed < gubbins/RutiSeq.gubbins.recombination_predictions.gff \
-    > gubbins/RutiSeq.gubbins.recombination_predictions.bed
+gff2bed < RutiSeq.gubbins.recombination_predictions.gff \
+    > RutiSeq.gubbins.recombination_predictions.bed
 
 sed -i 's@SEQUENCE@NC_000962.3@g' \
-    gubbins/RutiSeq.gubbins.recombination_predictions.bed
+    RutiSeq.gubbins.recombination_predictions.bed
+
+mkdir -p gubbins; rm -rf gubbins/*
+mv RutiSeq.gubbins.* gubbins/
 
 ###############################################################
 # Filter VCFs with gubbins masking sites and regen consensus
@@ -95,35 +98,35 @@ for vcf in src/*.QC.mask.filt.vcf.gz; do
     f=$(basename $f .QC.mask.filt.vcf.gz)
 
     bcftools filter \
-        src/\${f}.QC.mask.filt.vcf.gz \
+        src/${f}.QC.mask.filt.vcf.gz \
         --mask-file gubbins/RutiSeq.gubbins.recombination_predictions.gff \
         --soft-filter "gubbins" \
-        -Oz -o src/\${f}.QC.mask.filt.gubbins.core.vcf.gz
+        -Oz -o src/${f}.QC.mask.filt.gubbins.core.vcf.gz
 
     # Apply only SNPs to consensus genome
     bcftools view \
         -f PASS \
         -v snps \
-        src/\${f}.QC.mask.filt.gubbins.core.vcf.gz \
+        src/${f}.QC.mask.filt.gubbins.core.vcf.gz \
         -Oz \
-        -o src/\${f}.QC.mask.filt.gubbins.snps.vcf.gz
+        -o src/${f}.QC.mask.filt.gubbins.snps.vcf.gz
 
-    tabix -f src/\${f}.QC.mask.filt.gubbins.snps.vcf.gz
+    tabix -f src/${f}.QC.mask.filt.gubbins.snps.vcf.gz
 
     # Concensus
     bcftools consensus \
         -f ${snippy_reference_fa} \
-        src/\${f}.QC.mask.filt.gubbins.snps.vcf.gz \
-        > src/\${f}.QC.mask.filt.gubbins.snps.core.consensus.fa
+        src/${f}.QC.mask.filt.gubbins.snps.vcf.gz \
+        > src/${f}.QC.mask.filt.gubbins.snps.core.consensus.fa
 
-    sed -i "s@>NC_000962.3@>\${f}@g" \
-        src/\${f}.QC.mask.filt.gubbins.snps.core.consensus.fa
+    sed -i "s@>NC_000962.3@>${f}@g" \
+        src/${f}.QC.mask.filt.gubbins.snps.core.consensus.fa
 
-    gzip --best --keep src/\${f}.QC.mask.filt.gubbins.snps.core.consensus.fa
+    gzip --best --keep src/${f}.QC.mask.filt.gubbins.snps.core.consensus.fa
 
     # Copy over new vcfs and consensus files to sample directory
-    cp src/\${f}.QC.mask.filt.gubbins.core.vcf.gz \${src_dir}/
-    cp src/\${f}.QC.mask.filt.gubbins.snps.core.consensus.fa.gz \${src_dir}/
+    cp src/${f}.QC.mask.filt.gubbins.core.vcf.gz ${src_dir}/
+    cp src/${f}.QC.mask.filt.gubbins.snps.core.consensus.fa.gz ${src_dir}/
 
 done
 
