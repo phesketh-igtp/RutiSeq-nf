@@ -44,11 +44,16 @@ process SNIPPY_CORE  {
             # Only create symlink if file exists
             if [[ -f "\$file" ]]; then
                 ln -sf "\$file" src/
-                echo -e "\$f" >> samples.list.new
             fi
 
         done
     done < <(sort -u samples.list)
+
+    # Update the sample list so missing are ignored
+    ls src/*.QC.mask.filt.vcf.gz \\
+        | sed "s@.QC.mask.filt.vcf.gz@@g" \\
+        | sed "s@src/@@g" \\
+        > samples.list.new
 
     ###############################################################
     # Concatenate the consensus sequences

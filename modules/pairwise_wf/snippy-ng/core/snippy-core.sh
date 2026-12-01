@@ -7,6 +7,7 @@
 #$ -q d12imppc
 #$ -pe smp 8
 #$ -l h_rt=16:00:00
+
 # ----------------------------
 # History
 # ----------------------------
@@ -14,9 +15,6 @@
 #' Date: 2026-05-08
 #' Changelog:
 #' - v1.0: Initial version (2026-05-08)
-version="1.0 (2026-05-08)"
-last_modified_date="2026-05-08"
-
 source /imppc/labs/emlab/phesketh/miniconda3/etc/profile.d/conda.sh
 eval "$(conda shell.bash hook)"
 conda activate gubbins
@@ -26,28 +24,32 @@ conda activate gubbins
 echo "Log: Collecting all VCF files..."
 ###############################################################
 # Get updated list of samples in DB
-outDir="/imppc/labs/emlab/share/TBSEQ/RutiSeq"
-ls ${outDir}/db/samples/ | sort | uniq > samples.list
+outDir="/imppc/labs/emlab/share/TBSEQ/RutiSeq/db"
+cd ${outDir}/comparison/snippy-ng/core/
 
-# Assign the base path
-BASE="${outDir}/db/samples"
+ls ${outDir}/samples/ | sort | uniq > samples.list
 
+# Get all tje VCFs and pre-consensus Genomes
 mkdir -p src/
 
 while read -r f; do
-    src_dir="\$BASE/\$f/snippy-ng/"
 
-    for file in "\$src_dir"/*.QC.mask.filt.vcf.gz \\
-                "\$src_dir"/*.QC.mask.filt.snps.consensus.fa.gz; do
+    src_dir="${outDir}/samples/${f}/snippy-ng/"
+
+    for file in "$src_dir"/*.QC.mask.filt.vcf.gz \
+                "$src_dir"/*.QC.mask.filt.snps.consensus.fa.gz; do
 
         # Only create symlink if file exists
-        if [[ -f "\$file" ]]; then
-            ln -sf "\$file" src/
-            echo -e "\$f" >> samples.list.new
+        if [[ -f "$file" ]]; then
+            ln -sf "$file" src/
         fi
 
     done
-done < <(sort -u samples.list)
+
+don
+# Update the sample list so missing are ignored
+ls src/*.QC.mask.filt.vcf.gz \\
+    | grep 's@.QC.mask.filt.vcf.gz@@g' > samples.list.new
 
 ###############################################################
 # Concatenate the consensus sequences
@@ -69,19 +71,16 @@ echo "Log: Performing gubbins analysis..."
 ###############################################################
 run_gubbins.py \\
     --extensive-search \\
-    --prefix RutiSeq.gubbins \\
+    --prefix gubbins/RutiSeq.gubbins \\
     --threads ${task.cpus} \\
     --verbose \\
     RutiSeq.QC.mask.filt.snps.consensus.fa
 
-gff2bed < RutiSeq.gubbins.recombination_predictions.gff \\
-    > RutiSeq.gubbins.recombination_predictions.bed
+gff2bed < gubbins/RutiSeq.gubbins.recombination_predictions.gff \\
+    > gubbins/RutiSeq.gubbins.recombination_predictions.bed
 
 sed -i 's@SEQUENCE@NC_000962.3@g' \\
-    RutiSeq.gubbins.recombination_predictions.bed
-    
-# Clean up
-mkdir gubbins/; mv RutiSeq.gubbins.* gubbins/
+    gubbins/RutiSeq.gubbins.recombination_predictions.bed
 
 ###############################################################
 # Filter VCFs with gubbins masking sites and regen consensus
