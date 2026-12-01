@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-#$ -N snipy-ng
+#$ -N snippy-ng
 #$ -cwd
 #$ -j y
-#$ -o snipy-ng_core.$JOB_ID.log
-#$ -e snipy-ng_core.$JOB_ID.err
+#$ -o snippy-ng_core.$JOB_ID.log
+#$ -e snippy-ng_core.$JOB_ID.err
 #$ -q d12imppc
 #$ -pe smp 8
 #$ -l h_rt=16:00:00
@@ -58,31 +58,31 @@ ls src/*.QC.mask.filt.vcf.gz \
 # Concatenate the consensus sequences
 echo "Log: Concatenating consensus sequence..."
 ###############################################################
-cat src/*.QC.mask.filt.snps.consensus.fa.gz \\
+cat src/*.QC.mask.filt.snps.consensus.fa.gz \
     > RutiSeq.QC.mask.filt.snps.consensus.fa.gz
 
 gunzip --keep RutiSeq.QC.mask.filt.snps.consensus.fa.gz
 
-seqkit rmdup -n RutiSeq.QC.mask.filt.snps.consensus.fa \\
+seqkit rmdup -n RutiSeq.QC.mask.filt.snps.consensus.fa \
     >> RutiSeq.QC.mask.filt.snps.consensus.fa.tmp
-mv RutiSeq.QC.mask.filt.snps.consensus.fa.tmp \\
+mv RutiSeq.QC.mask.filt.snps.consensus.fa.tmp \
     RutiSeq.QC.mask.filt.snps.consensus.fa
 
 ###############################################################
 # Run gubbins
 echo "Log: Performing gubbins analysis..."
 ###############################################################
-run_gubbins.py \\
-    --extensive-search \\
-    --prefix gubbins/RutiSeq.gubbins \\
-    --threads 8 \\
-    --verbose \\
+run_gubbins.py \
+    --extensive-search \
+    --prefix gubbins/RutiSeq.gubbins \
+    --threads 8 \
+    --verbose \
     RutiSeq.QC.mask.filt.snps.consensus.fa
 
-gff2bed < gubbins/RutiSeq.gubbins.recombination_predictions.gff \\
+gff2bed < gubbins/RutiSeq.gubbins.recombination_predictions.gff \
     > gubbins/RutiSeq.gubbins.recombination_predictions.bed
 
-sed -i 's@SEQUENCE@NC_000962.3@g' \\
+sed -i 's@SEQUENCE@NC_000962.3@g' \
     gubbins/RutiSeq.gubbins.recombination_predictions.bed
 
 ###############################################################
@@ -94,29 +94,29 @@ for vcf in src/*.QC.mask.filt.vcf.gz; do
     src_dir="${outDir}/${f}/snippy-ng/"
     f=$(basename $f .QC.mask.filt.vcf.gz)
 
-    bcftools filter \\
-        src/\${f}.QC.mask.filt.vcf.gz \\
-        --mask-file gubbins/RutiSeq.gubbins.recombination_predictions.gff \\
-        --soft-filter "gubbins" \\
+    bcftools filter \
+        src/\${f}.QC.mask.filt.vcf.gz \
+        --mask-file gubbins/RutiSeq.gubbins.recombination_predictions.gff \
+        --soft-filter "gubbins" \
         -Oz -o src/\${f}.QC.mask.filt.gubbins.core.vcf.gz
 
     # Apply only SNPs to consensus genome
-    bcftools view \\
-        -f PASS \\
-        -v snps \\
-        src/\${f}.QC.mask.filt.gubbins.core.vcf.gz \\
-        -Oz \\
+    bcftools view \
+        -f PASS \
+        -v snps \
+        src/\${f}.QC.mask.filt.gubbins.core.vcf.gz \
+        -Oz \
         -o src/\${f}.QC.mask.filt.gubbins.snps.vcf.gz
 
     tabix -f src/\${f}.QC.mask.filt.gubbins.snps.vcf.gz
 
     # Concensus
-    bcftools consensus \\
-        -f ${snippy_reference_fa} \\
-        src/\${f}.QC.mask.filt.gubbins.snps.vcf.gz \\
+    bcftools consensus \
+        -f ${snippy_reference_fa} \
+        src/\${f}.QC.mask.filt.gubbins.snps.vcf.gz \
         > src/\${f}.QC.mask.filt.gubbins.snps.core.consensus.fa
 
-    sed -i "s@>NC_000962.3@>\${f}@g" \\
+    sed -i "s@>NC_000962.3@>\${f}@g" \
         src/\${f}.QC.mask.filt.gubbins.snps.core.consensus.fa
 
     gzip --best --keep src/\${f}.QC.mask.filt.gubbins.snps.core.consensus.fa
@@ -131,7 +131,7 @@ done
 # Concatenate the consensus genomes
 echo "Log: Concatenate gubbins consensus sequence..."
 ###############################################################
-cat src/*.QC.mask.filt.gubbins.snps.consensus.fa \\
+cat src/*.QC.mask.filt.gubbins.snps.consensus.fa \
     > RutiSeq.QC.mask.filt.gubbins.snps.lineage.consensus.fa
 
 gzip --best --keep RutiSeq.QC.mask.filt.gubbins.snps.lineage.consensus.fa
@@ -141,10 +141,10 @@ gzip --best --keep RutiSeq.QC.mask.filt.gubbins.snps.lineage.consensus.fa
 echo "Log: Calculating the pairwise distance of all consensus sequences..."
 ###############################################################
 
-pdsm --threads ${task.cpus} --sort --progress \\
-    RutiSeq.QC.mask.filt.gubbins.snps.lineage.consensus.fa.gz \\
+pdsm --threads ${task.cpus} --sort --progress \
+    RutiSeq.QC.mask.filt.gubbins.snps.lineage.consensus.fa.gz \
     > RutiSeq.QC.mask.filt.gubbins.snps.lineage.consensus.pdsm.csv
 
-pdsm --threads ${task.cpus} --sort --progress \\
-    RutiSeq.QC.mask.filt.snps.consensus.fa \\
+pdsm --threads ${task.cpus} --sort --progress \
+    RutiSeq.QC.mask.filt.snps.consensus.fa \
     > RutiSeq.QC.mask.filt.snps.consensus.pdsm.csv
