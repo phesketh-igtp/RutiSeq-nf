@@ -120,7 +120,7 @@ process NEXUS_GEN{
 
             # MTBC ancestor processing
             cp ${params.mtbc_ancestor_path} tmp.MTB_anc.pos.gz
-            gunzip tmp.MTB_anc.pos.gz
+            gunzip -f tmp.MTB_anc.pos.gz
 
             awk 'NR==FNR {pos[\$1]; next} FNR in pos {print \$3}' \\
                 positions/\${clusterID}_genomic_positions.tab tmp.MTB_anc.pos \\
