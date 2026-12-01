@@ -3,13 +3,13 @@ channels:
   - bioconda
   - conda-forge
 dependencies:
-  - python=3.11
-  - pip
-  - seqkit
-  - sra-tools
-  - emboss
-  -
-  - pip:
-      - polars
-      - pandas
-      - numpy
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - conda-forge::python=3.11
+  - conda-forge::polars-lts-cpu=0.20.31
+  - conda-forge::pandas
+  - bioconda::seqkit
+  - bioconda::emboss
+  - bioconda::sra-tools
