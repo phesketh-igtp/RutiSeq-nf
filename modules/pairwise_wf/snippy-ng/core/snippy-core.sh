@@ -46,10 +46,13 @@ while read -r f; do
 
     done
 
-don
+done
+
 # Update the sample list so missing are ignored
 ls src/*.QC.mask.filt.vcf.gz \\
-    | grep 's@.QC.mask.filt.vcf.gz@@g' > samples.list.new
+    | sed "s@.QC.mask.filt.vcf.gz@@g" \\
+    | sed "s@src/@@g" \\
+    > samples.list.new
 
 ###############################################################
 # Concatenate the consensus sequences
