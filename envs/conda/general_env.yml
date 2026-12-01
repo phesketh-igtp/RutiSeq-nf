@@ -8,7 +8,7 @@ dependencies:
   - seqkit
   - sra-tools
   - emboss
-  - snp-sites
+  -
   - pip:
       - polars
       - pandas
