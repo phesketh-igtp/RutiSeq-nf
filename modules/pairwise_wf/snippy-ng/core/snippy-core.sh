@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-#$ -N treetime
+#$ -N snipy-ng
 #$ -cwd
 #$ -j y
 #$ -o treetime.$JOB_ID.log
@@ -75,7 +75,7 @@ echo "Log: Performing gubbins analysis..."
 run_gubbins.py \\
     --extensive-search \\
     --prefix gubbins/RutiSeq.gubbins \\
-    --threads ${task.cpus} \\
+    --threads 8 \\
     --verbose \\
     RutiSeq.QC.mask.filt.snps.consensus.fa
 
