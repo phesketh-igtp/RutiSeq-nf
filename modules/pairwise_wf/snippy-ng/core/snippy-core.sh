@@ -2,8 +2,8 @@
 #$ -N snipy-ng
 #$ -cwd
 #$ -j y
-#$ -o treetime.$JOB_ID.log
-#$ -e treetime.$JOB_ID.err
+#$ -o snipy-ng_core.$JOB_ID.log
+#$ -e snipy-ng_core.$JOB_ID.err
 #$ -q d12imppc
 #$ -pe smp 8
 #$ -l h_rt=16:00:00
@@ -49,9 +49,9 @@ while read -r f; do
 done
 
 # Update the sample list so missing are ignored
-ls src/*.QC.mask.filt.vcf.gz \\
-    | sed "s@.QC.mask.filt.vcf.gz@@g" \\
-    | sed "s@src/@@g" \\
+ls src/*.QC.mask.filt.vcf.gz \
+    | sed "s@.QC.mask.filt.vcf.gz@@g" \
+    | sed "s@src/@@g" \
     > samples.list.new
 
 ###############################################################
