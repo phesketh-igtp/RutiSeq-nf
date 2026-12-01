@@ -86,7 +86,8 @@ process SNIPPY_CORE  {
         RutiSeq.gubbins.recombination_predictions.bed
     
     # Clean up
-    mkdir gubbins/; mv RutiSeq.gubbins.* gubbins/
+    mkdir -p gubbins; rm -rf gubbins/*
+    mv RutiSeq.gubbins.* gubbins/
 
     ###############################################################
     # Filter VCFs with gubbins masking sites and regen consensus
