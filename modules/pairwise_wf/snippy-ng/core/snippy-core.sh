@@ -21,7 +21,7 @@ conda activate gubbins
 
 ###############################################################
 # Link all the VCF files
-echo "Log: Collecting all VCF files..."
+echo "Log [1/6]: Collecting all VCF files..."
 ###############################################################
 # Get updated list of samples in DB
 outDir="/imppc/labs/emlab/share/TBSEQ/RutiSeq/db"
@@ -56,7 +56,7 @@ ls src/*.QC.mask.filt.vcf.gz \
 
 ###############################################################
 # Concatenate the consensus sequences
-echo "Log: Concatenating consensus sequence..."
+echo "Log [2/6]: Concatenating consensus sequence..."
 ###############################################################
 cat src/*.QC.mask.filt.snps.consensus.fa.gz \
     > RutiSeq.QC.mask.filt.snps.consensus.fa.gz
@@ -70,7 +70,7 @@ mv RutiSeq.QC.mask.filt.snps.consensus.fa.tmp \
 
 ###############################################################
 # Run gubbins
-echo "Log: Performing gubbins analysis..."
+echo "Log [3/6]: Performing gubbins analysis..."
 ###############################################################
 run_gubbins.py \
     --extensive-search \
@@ -87,7 +87,7 @@ sed -i 's@SEQUENCE@NC_000962.3@g' \
 
 ###############################################################
 # Filter VCFs with gubbins masking sites and regen consensus
-echo "Log: Generating gubbins filtering VCF file..."
+echo "Log [4/6]: Generating gubbins filtering VCF file..."
 ###############################################################
 for vcf in src/*.QC.mask.filt.vcf.gz; do
 
@@ -129,7 +129,7 @@ done
 
 ###############################################################
 # Concatenate the consensus genomes
-echo "Log: Concatenate gubbins consensus sequence..."
+echo "Log [5/6]: Concatenate gubbins consensus sequence..."
 ###############################################################
 cat src/*.QC.mask.filt.gubbins.snps.consensus.fa \
     > RutiSeq.QC.mask.filt.gubbins.snps.lineage.consensus.fa
@@ -138,7 +138,7 @@ gzip --best --keep RutiSeq.QC.mask.filt.gubbins.snps.lineage.consensus.fa
 
 ###############################################################
 # Calculate the pairwise distances between the consensus genomes
-echo "Log: Calculating the pairwise distance of all consensus sequences..."
+echo "Log [6/6]: Calculating the pairwise distance of all consensus sequences..."
 ###############################################################
 
 pdsm --threads ${task.cpus} --sort --progress \
